@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">CocktailApp</string>
+    <string name="search_hint">Поиск коктейлей</string>
+    <string name="enter_min_2">Введите минимум 2 символа</string>
+    <string name="nothing_found">Ничего не найдено</string>
+    <string name="error_prefix">Ошибка: %1$s</string>
+    <string name="retry">Повторить</string>
+    <string name="ingredients">Ингредиенты:</string>
+    <string name="instructions">Инструкция:</string>
+    <string name="no_instructions">Нет инструкции</string>
+    <string name="favorites">Избранное</string>
+    <string name="favorites_empty">Избранное пусто</string>
+    <string name="category">Категория: %1$s</string>
+    <string name="alcoholic">Алкоголь: %1$s</string>
+    <string name="glass">Бокал: %1$s</string>
+    <string name="back">Назад</string>
+    <string name="to_favorites">В избранное</string>
 </resources>

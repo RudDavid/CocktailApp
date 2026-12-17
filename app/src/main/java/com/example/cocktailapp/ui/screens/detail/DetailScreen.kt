@@ -15,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.cocktailapp.ui.components.ErrorBox
 import com.example.cocktailapp.ui.components.LoadingBox
+import androidx.compose.ui.res.stringResource
+import com.example.cocktailapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,11 +64,11 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit) {
                     c.alcoholic?.let { Text("Алкоголь: $it") }
                     c.glass?.let { Text("Бокал: $it") }
                     Spacer(Modifier.height(12.dp))
-                    Text("Ингредиенты:", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.ingredients), style = MaterialTheme.typography.titleMedium)
                     c.ingredients().forEach { (ing, m) -> Text("• $ing $m") }
                     Spacer(Modifier.height(12.dp))
-                    Text("Инструкция:", style = MaterialTheme.typography.titleMedium)
-                    Text(c.instructions ?: "Нет инструкции")
+                    Text(stringResource(R.string.instructions), style = MaterialTheme.typography.titleMedium)
+                    Text(c.instructions ?: stringResource(R.string.no_instructions))
                 }
             }
         }

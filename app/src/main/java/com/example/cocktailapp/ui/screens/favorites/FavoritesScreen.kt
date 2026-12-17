@@ -12,13 +12,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.cocktailapp.ui.components.InfoBox
+import androidx.compose.ui.res.stringResource
+import com.example.cocktailapp.R
 
 @Composable
 fun FavoritesScreen(viewModel: FavoritesViewModel, onCocktailClick: (String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     if (state.isEmpty) {
-        InfoBox("Избранное пусто")
+        InfoBox(stringResource(R.string.favorites_empty))
     } else {
         LazyColumn(Modifier.padding(16.dp)) {
             items(state.favorites, key = { it.id }) { e ->

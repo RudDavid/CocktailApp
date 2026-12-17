@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -16,6 +17,7 @@ import com.example.cocktailapp.data.model.Cocktail
 import com.example.cocktailapp.ui.components.ErrorBox
 import com.example.cocktailapp.ui.components.InfoBox
 import com.example.cocktailapp.ui.components.LoadingBox
+import com.example.cocktailapp.R
 
 @Composable
 fun SearchScreen(viewModel: SearchViewModel, onCocktailClick: (String) -> Unit) {
@@ -29,7 +31,7 @@ fun SearchScreen(viewModel: SearchViewModel, onCocktailClick: (String) -> Unit) 
                 query = it
                 viewModel.onEvent(SearchEvent.QueryChanged(it))
             },
-            label = { Text("Поиск коктейлей") },
+            label = { Text(stringResource(R.string.search_hint)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -38,8 +40,8 @@ fun SearchScreen(viewModel: SearchViewModel, onCocktailClick: (String) -> Unit) 
         when {
             state.isLoading -> LoadingBox()
             state.error != null -> ErrorBox(state.error!!) { viewModel.onEvent(SearchEvent.Retry) }
-            state.query.length < 2 -> InfoBox("Введите минимум 2 символа")
-            state.isEmpty -> InfoBox("Ничего не найдено")
+            state.query.length < 2 -> InfoBox(stringResource(R.string.enter_min_2))
+            state.isEmpty -> InfoBox(stringResource(R.string.nothing_found))
             else -> LazyColumn {
                 items(state.cocktails, key = { it.id }) { cocktail ->
                     CocktailCard(cocktail) { onCocktailClick(cocktail.id) }

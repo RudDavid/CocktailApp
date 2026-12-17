@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.cocktailapp.R
 
 @Composable
 fun LoadingBox() = Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -24,8 +26,8 @@ fun ErrorBox(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Ошибка: $message", color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.error_prefix, message), color = MaterialTheme.colorScheme.error)
         Spacer(Modifier.height(8.dp))
-        Button(onClick = onRetry) { Text("Повторить") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
 }
