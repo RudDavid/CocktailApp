@@ -7,8 +7,8 @@
 
 | Участник | Роль | Модуль | Ветка |
 |----------|------|--------|-------|
-| **Участник A** | Data layer | `data/**`, `domain/**` | `feature/data-layer` |
-| **Участник B** (`H1dra5-sys`) | UI layer | `ui/**`, `MainActivity.kt` | `feature/ui-layer` |
+| **Руднев** | (`RudDavid`) | `data/**`, `domain/**` | `feature/data-layer` |
+| **Коновалов** (`H1dra5-sys`) | UI layer | `ui/**`, `MainActivity.kt` | `feature/ui-layer` |
 
 **Что сделал A:**
 - Retrofit API (`CocktailApi`), модели (`Cocktail`, `CocktailResponse`)
