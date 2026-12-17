@@ -3,45 +3,38 @@ package com.example.cocktailapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.cocktailapp.ui.theme.CocktailAppTheme
+import com.example.cocktailapp.data.api.CocktailApi
+import com.example.cocktailapp.data.db.AppDatabase
+import com.example.cocktailapp.data.repository.CocktailRepository
+import com.example.cocktailapp.ui.navigation.AppNavHost
+import com.example.cocktailapp.ui.screens.detail.DetailViewModel
+import com.example.cocktailapp.ui.screens.favorites.FavoritesViewModel
+import com.example.cocktailapp.ui.screens.search.SearchViewModel
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        val api = Retrofit.Builder()
+            .baseUrl("https://www.thecocktaildb.com/api/json/v1/1/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(CocktailApi::class.java)
+
+        val db = AppDatabase.get(this)
+        val repo = CocktailRepository(api, db.dao())
+
+        val searchVm = SearchViewModel(repo)
+        val favVm = FavoritesViewModel(repo)
+
         setContent {
-            CocktailAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            AppNavHost(
+                searchViewModel = searchVm,
+                favoritesViewModel = favVm,
+                detailViewModelFactory = { id -> DetailViewModel(repo, id) }
+            )
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CocktailAppTheme {
-        Greeting("Android")
     }
 }
