@@ -22,7 +22,11 @@ fun AppNavHost(
     val navController = rememberNavController()
     NavHost(navController, startDestination = "search") {
         composable("search") {
-            SearchScreen(searchViewModel) { id -> navController.navigate("detail/$id") }
+            SearchScreen(
+                searchViewModel,
+                onCocktailClick = { id -> navController.navigate("detail/$id") },
+                onFavoritesClick = { navController.navigate("favorites") }
+            )
         }
         composable(
             route = "detail/{cocktailId}",
@@ -32,7 +36,11 @@ fun AppNavHost(
             DetailScreen(detailViewModelFactory(id)) { navController.popBackStack() }
         }
         composable("favorites") {
-            FavoritesScreen(favoritesViewModel) { id -> navController.navigate("detail/$id") }
+            FavoritesScreen(
+                favoritesViewModel,
+                onCocktailClick = { id -> navController.navigate("detail/$id") },
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

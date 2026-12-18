@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,32 +21,49 @@ import com.example.cocktailapp.ui.components.InfoBox
 import com.example.cocktailapp.ui.components.LoadingBox
 import com.example.cocktailapp.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(viewModel: SearchViewModel, onCocktailClick: (String) -> Unit) {
+fun SearchScreen(
+    viewModel: SearchViewModel,
+    onCocktailClick: (String) -> Unit,
+    onFavoritesClick: () -> Unit
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = {
-                query = it
-                viewModel.onEvent(SearchEvent.QueryChanged(it))
-            },
-            label = { Text(stringResource(R.string.search_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(12.dp))
-
-        when {
-            state.isLoading -> LoadingBox()
-            state.error != null -> ErrorBox(state.error!!) { viewModel.onEvent(SearchEvent.Retry) }
-            state.query.length < 2 -> InfoBox(stringResource(R.string.enter_min_2))
-            state.isEmpty -> InfoBox(stringResource(R.string.nothing_found))
-            else -> LazyColumn {
-                items(state.cocktails, key = { it.id }) { cocktail ->
-                    CocktailCard(cocktail) { onCocktailClick(cocktail.id) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = onFavoritesClick) {
+                        Icon(Icons.Default.Favorite, contentDescription = "Избранное")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = {
+                    query = it
+                    viewModel.onEvent(SearchEvent.QueryChanged(it))
+                },
+                label = { Text(stringResource(R.string.search_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+            when {
+                state.isLoading -> LoadingBox()
+                state.error != null -> ErrorBox(state.error!!) { viewModel.onEvent(SearchEvent.Retry) }
+                state.query.length < 2 -> InfoBox(stringResource(R.string.enter_min_2))
+                state.isEmpty -> InfoBox(stringResource(R.string.nothing_found))
+                else -> LazyColumn {
+                    items(state.cocktails, key = { it.id }) { cocktail ->
+                        CocktailCard(cocktail) { onCocktailClick(cocktail.id) }
+                    }
                 }
             }
         }
