@@ -7,7 +7,7 @@
 
 | Участник | Роль | Модуль | Ветка |
 |----------|------|--------|-------|
-| **Руднев** | (`RudDavid`) | `data/**`, `domain/**` | `feature/data-layer` |
+| **Руднев** (`RudDavid`) | Data layer | `data/**`, `domain/**` | `feature/data-layer` |
 | **Коновалов** (`H1dra5-sys`) | UI layer | `ui/**`, `MainActivity.kt` | `feature/ui-layer` |
 
 **Что сделал A:**
