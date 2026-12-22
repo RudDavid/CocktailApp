@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import com.example.cocktailapp.data.translator.CocktailTranslator
 
 class CocktailRepository(
     private val api: CocktailApi,
@@ -20,13 +21,15 @@ class CocktailRepository(
 
     // "Сначала кэш, потом сеть": отдаём кэш, затем обновляем из сети
     fun search(query: String): Flow<Result<List<Cocktail>>> = flow {
-        val cached = dao.searchCached(query).map { it.toCocktail() }
+        val cached = dao.searchCached(query).map { it.toCocktail().translated() }
         if (cached.isNotEmpty()) emit(Result.Success(cached))
 
+        val apiQuery = CocktailTranslator.toEnglishQuery(query)
+
         try {
-            val remote = api.searchCocktails(query).drinks.orEmpty()
-            remote.forEach { dao.upsert(it.toEntity()) }
-            emit(Result.Success(remote))
+            val remoteOriginal = api.searchCocktails(query).drinks.orEmpty()
+            remoteOriginal.forEach { dao.upsert(it.toEntity()) }
+            emit(Result.Success(remoteOriginal.map { it.translated() }))
         } catch (e: Exception) {
             if (cached.isEmpty()) emit(Result.Error("Нет сети и нет кэша: ${e.message}", e))
         }
@@ -39,16 +42,16 @@ class CocktailRepository(
                 val fresh = api.lookupCocktail(id).drinks?.firstOrNull()
                 if (fresh != null) {
                     dao.upsert(fresh.toEntity(isFavorite = cached.isFavorite))
-                    return@withContext Result.Success(fresh)
+                    return@withContext Result.Success(fresh.translated())
                 }
             } catch (_: Exception) { /* оффлайн — оставляем кэш */ }
-            return@withContext Result.Success(cached.toCocktail())
+            return@withContext Result.Success(cached.toCocktail().translated())
         }
         try {
             val fresh = api.lookupCocktail(id).drinks?.firstOrNull()
                 ?: return@withContext Result.Error("Коктейль не найден")
             dao.upsert(fresh.toEntity())
-            Result.Success(fresh)
+            Result.Success(fresh.translated())
         } catch (e: Exception) {
             Result.Error("Ошибка сети: ${e.message}", e)
         }
@@ -78,5 +81,23 @@ class CocktailRepository(
         ingredient1 = null, ingredient2 = null, ingredient3 = null,
         ingredient4 = null, ingredient5 = null,
         measure1 = null, measure2 = null, measure3 = null, measure4 = null, measure5 = null
+    )
+
+    private fun Cocktail.translated(): Cocktail = copy(
+        name = CocktailTranslator.translateName(name) ?: name,
+        category = CocktailTranslator.translateCategory(category),
+        alcoholic = CocktailTranslator.translateAlcoholic(alcoholic),
+        glass = CocktailTranslator.translateGlass(glass),
+        instructions = CocktailTranslator.translateInstructions(instructions),
+        ingredient1 = CocktailTranslator.translateIngredient(ingredient1),
+        ingredient2 = CocktailTranslator.translateIngredient(ingredient2),
+        ingredient3 = CocktailTranslator.translateIngredient(ingredient3),
+        ingredient4 = CocktailTranslator.translateIngredient(ingredient4),
+        ingredient5 = CocktailTranslator.translateIngredient(ingredient5),
+        measure1 = CocktailTranslator.translateMeasure(measure1),
+        measure2 = CocktailTranslator.translateMeasure(measure2),
+        measure3 = CocktailTranslator.translateMeasure(measure3),
+        measure4 = CocktailTranslator.translateMeasure(measure4),
+        measure5 = CocktailTranslator.translateMeasure(measure5)
     )
 }
