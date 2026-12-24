@@ -14,7 +14,9 @@ sealed interface SearchEvent {
 }
 
 @OptIn(FlowPreview::class)
-class SearchViewModel(private val repo: CocktailRepository) : ViewModel() {
+class SearchViewModel(
+    private val repo: CocktailRepository
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()

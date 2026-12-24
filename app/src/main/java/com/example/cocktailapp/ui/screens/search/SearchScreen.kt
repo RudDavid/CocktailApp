@@ -31,6 +31,13 @@ fun SearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        if (query.isNotEmpty() && state.query != query) {
+            viewModel.onEvent(SearchEvent.QueryChanged(query))
+        }
+    }
+
+
     Scaffold(
         topBar = {
             TopAppBar(

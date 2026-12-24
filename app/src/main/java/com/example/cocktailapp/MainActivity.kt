@@ -12,6 +12,9 @@ import com.example.cocktailapp.ui.screens.favorites.FavoritesViewModel
 import com.example.cocktailapp.ui.screens.search.SearchViewModel
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,10 +29,18 @@ class MainActivity : ComponentActivity() {
         val db = AppDatabase.get(this)
         val repo = CocktailRepository(api, db.dao())
 
-        val searchVm = SearchViewModel(repo)
-        val favVm = FavoritesViewModel(repo)
-
         setContent {
+            val searchVm: SearchViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { SearchViewModel(repo) }
+                }
+            )
+            val favVm: FavoritesViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { FavoritesViewModel(repo) }
+                }
+            )
+
             AppNavHost(
                 searchViewModel = searchVm,
                 favoritesViewModel = favVm,
